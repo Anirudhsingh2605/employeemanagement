@@ -70,8 +70,37 @@ const startServer = async () => {
     // Sync database (in production, use migrations)
     await sequelize.sync({ alter: false });
     console.log('Database synced');
+
+    // Auto-seed default roles and admin to handle Render ephemeral disk wipes
+    const { Role, User } = require('./models');
+    const bcrypt = require('bcrypt');
+    
+    // Seed roles if they don't exist
+    const rolesCount = await Role.count();
+    if (rolesCount === 0) {
+      const roles = ['Super Admin', 'Admin', 'HR', 'Manager', 'Employee', 'Finance', 'Auditor'];
+      for (const roleName of roles) {
+        await Role.create({ name: roleName });
+      }
+      console.log('Roles seeded.');
+    }
+
+    // Seed default Super Admin if no users exist
+    const usersCount = await User.count();
+    if (usersCount === 0) {
+      const superAdminRole = await Role.findOne({ where: { name: 'Super Admin' } });
+      if (superAdminRole) {
+        const password_hash = await bcrypt.hash('admin123', 10);
+        await User.create({
+          email: 'admin@yashitpro.com',
+          password_hash,
+          role: 'Super Admin'
+        });
+        console.log('Default Super Admin created: admin@yashitpro.com / admin123');
+      }
+    }
   } catch (error) {
-    console.error('Failed to connect to database. Please check your MySQL credentials in .env file:', error.message);
+    console.error('Failed to connect to database:', error.message);
   }
 
   // Start the server even if DB fails, so the frontend UI can be seen
