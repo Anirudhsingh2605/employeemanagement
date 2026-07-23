@@ -1,27 +1,46 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Card, Table, Button, Modal, Form, Spinner, Alert, Row, Col } from 'react-bootstrap';
+import { Container, Card, Table, Button, Modal, Form, Spinner, Alert, Row, Col, Tabs, Tab } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAllSalaries, addSalary, updateSalary, deleteSalary, clearSalaryError, clearSalarySuccess } from '../redux/slices/salarySlice';
-import { FaPlus, FaEdit, FaTrash, FaMoneyBillWave } from 'react-icons/fa';
+import { FaPlus, FaEdit, FaTrash, FaMoneyBillWave, FaFileInvoiceDollar } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
 const Salary = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { salaries, loading, error, successMessage } = useSelector((state) => state.salary);
   const [employees, setEmployees] = useState([]);
 
   const [showModal, setShowModal] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
-  const [formData, setFormData] = useState({
+  
+  const defaultFormData = {
     id: null,
     employee_id: '',
     month: '',
-    basic_salary: '',
-    allowance: '',
-    deductions: '',
+    working_days: 0,
+    lop_days: 0,
+    basic_salary: 0,
+    hra: 0,
+    bonus: 0,
+    pf_earnings: 0,
+    flexible_benefit: 0,
+    professional_tax_earnings: 0,
+    additional_benefits: 0,
+    mobile: 0,
+    weekend_allowance: 0,
+    incentive: 0,
+    reimbursement: 0,
+    income_tax: 0,
+    lop_deduction: 0,
+    pf_deduction: 0,
+    professional_tax_deduction: 0,
     status: 'Pending',
     payment_date: ''
-  });
+  };
+
+  const [formData, setFormData] = useState(defaultFormData);
 
   useEffect(() => {
     dispatch(fetchAllSalaries());
@@ -50,16 +69,7 @@ const Salary = () => {
   const handleClose = () => {
     setShowModal(false);
     setIsEdit(false);
-    setFormData({
-      id: null,
-      employee_id: '',
-      month: '',
-      basic_salary: '',
-      allowance: '',
-      deductions: '',
-      status: 'Pending',
-      payment_date: ''
-    });
+    setFormData(defaultFormData);
   };
 
   const handleShow = () => setShowModal(true);
@@ -69,9 +79,23 @@ const Salary = () => {
       id: salary.id,
       employee_id: salary.employee_id,
       month: salary.month,
-      basic_salary: salary.basic_salary,
-      allowance: salary.allowance,
-      deductions: salary.deductions,
+      working_days: salary.working_days || 0,
+      lop_days: salary.lop_days || 0,
+      basic_salary: salary.basic_salary || 0,
+      hra: salary.hra || 0,
+      bonus: salary.bonus || 0,
+      pf_earnings: salary.pf_earnings || 0,
+      flexible_benefit: salary.flexible_benefit || 0,
+      professional_tax_earnings: salary.professional_tax_earnings || 0,
+      additional_benefits: salary.additional_benefits || 0,
+      mobile: salary.mobile || 0,
+      weekend_allowance: salary.weekend_allowance || 0,
+      incentive: salary.incentive || 0,
+      reimbursement: salary.reimbursement || 0,
+      income_tax: salary.income_tax || 0,
+      lop_deduction: salary.lop_deduction || 0,
+      pf_deduction: salary.pf_deduction || 0,
+      professional_tax_deduction: salary.professional_tax_deduction || 0,
       status: salary.status,
       payment_date: salary.payment_date || ''
     });
@@ -121,8 +145,6 @@ const Salary = () => {
                   <th className="px-4 py-3">Employee</th>
                   <th className="py-3">Month</th>
                   <th className="py-3">Basic</th>
-                  <th className="py-3">Allowance</th>
-                  <th className="py-3">Deductions</th>
                   <th className="py-3">Net Salary</th>
                   <th className="py-3">Status</th>
                   <th className="text-end px-4 py-3">Actions</th>
@@ -131,13 +153,13 @@ const Salary = () => {
               <tbody>
                 {loading && salaries.length === 0 ? (
                   <tr>
-                    <td colSpan="8" className="text-center py-5">
+                    <td colSpan="6" className="text-center py-5">
                       <Spinner animation="border" variant="primary" />
                     </td>
                   </tr>
                 ) : salaries.length === 0 ? (
                   <tr>
-                    <td colSpan="8" className="text-center py-5 text-muted">
+                    <td colSpan="6" className="text-center py-5 text-muted">
                       No salary records found.
                     </td>
                   </tr>
@@ -150,8 +172,6 @@ const Salary = () => {
                       </td>
                       <td>{salary.month}</td>
                       <td>₹{salary.basic_salary}</td>
-                      <td className="text-success">+₹{salary.allowance}</td>
-                      <td className="text-danger">-₹{salary.deductions}</td>
                       <td className="fw-bold">₹{salary.net_salary}</td>
                       <td>
                         <span className={`badge ${salary.status === 'Paid' ? 'bg-success' : 'bg-warning text-dark'}`}>
@@ -160,6 +180,9 @@ const Salary = () => {
                       </td>
                       <td className="text-end px-4">
                         <div className="d-flex justify-content-end gap-2 flex-nowrap">
+                          <Button variant="outline-success" size="sm" onClick={() => navigate(`/finance/payslip/${salary.id}`)}>
+                            <FaFileInvoiceDollar /> Payslip
+                          </Button>
                           <Button variant="outline-primary" size="sm" onClick={() => handleEdit(salary)}>
                             <FaEdit />
                           </Button>
@@ -178,7 +201,7 @@ const Salary = () => {
       </Card>
 
       {/* Salary Modal */}
-      <Modal show={showModal} onHide={handleClose} size="lg" centered>
+      <Modal show={showModal} onHide={handleClose} size="xl" centered>
         <Modal.Header closeButton className="border-0 pb-0">
           <Modal.Title className="fw-bold text-primary">
             {isEdit ? 'Edit Salary Record' : 'Process New Salary'}
@@ -186,8 +209,8 @@ const Salary = () => {
         </Modal.Header>
         <Form onSubmit={handleSubmit}>
           <Modal.Body>
-            <Row className="g-3">
-              <Col md={6}>
+            <Row className="g-3 mb-3">
+              <Col md={4}>
                 <Form.Group>
                   <Form.Label>Employee</Form.Label>
                   <Form.Select 
@@ -206,54 +229,105 @@ const Salary = () => {
                   </Form.Select>
                 </Form.Group>
               </Col>
-              <Col md={6}>
+              <Col md={3}>
                 <Form.Group>
                   <Form.Label>Salary Month</Form.Label>
-                  <Form.Control 
-                    type="month" 
-                    name="month" 
-                    value={formData.month} 
-                    onChange={handleChange} 
-                    required 
-                  />
+                  <Form.Control type="month" name="month" value={formData.month} onChange={handleChange} required />
                 </Form.Group>
               </Col>
-              <Col md={4}>
+              <Col md={2}>
                 <Form.Group>
-                  <Form.Label>Basic Salary (₹)</Form.Label>
-                  <Form.Control 
-                    type="number" 
-                    name="basic_salary" 
-                    value={formData.basic_salary} 
-                    onChange={handleChange} 
-                    required 
-                  />
+                  <Form.Label>Working Days</Form.Label>
+                  <Form.Control type="number" name="working_days" value={formData.working_days} onChange={handleChange} required />
                 </Form.Group>
               </Col>
-              <Col md={4}>
+              <Col md={3}>
                 <Form.Group>
-                  <Form.Label>Allowance (₹)</Form.Label>
-                  <Form.Control 
-                    type="number" 
-                    name="allowance" 
-                    value={formData.allowance} 
-                    onChange={handleChange} 
-                    required
-                  />
+                  <Form.Label>LOP Days</Form.Label>
+                  <Form.Control type="number" name="lop_days" value={formData.lop_days} onChange={handleChange} required />
                 </Form.Group>
               </Col>
-              <Col md={4}>
-                <Form.Group>
-                  <Form.Label>Deductions (₹)</Form.Label>
-                  <Form.Control 
-                    type="number" 
-                    name="deductions" 
-                    value={formData.deductions} 
-                    onChange={handleChange} 
-                    required
-                  />
-                </Form.Group>
-              </Col>
+            </Row>
+
+            <Tabs defaultActiveKey="earnings" id="salary-tabs" className="mb-3">
+              <Tab eventKey="earnings" title="Earnings (A & B)">
+                <Row className="g-3">
+                  <Col md={4}>
+                    <Form.Group><Form.Label>Basic Salary (₹)</Form.Label>
+                    <Form.Control type="number" name="basic_salary" value={formData.basic_salary} onChange={handleChange} required /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>HRA (₹)</Form.Label>
+                    <Form.Control type="number" name="hra" value={formData.hra} onChange={handleChange} /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>Bonus/Statutory Bonus (₹)</Form.Label>
+                    <Form.Control type="number" name="bonus" value={formData.bonus} onChange={handleChange} /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>PF (₹)</Form.Label>
+                    <Form.Control type="number" name="pf_earnings" value={formData.pf_earnings} onChange={handleChange} /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>Flexible Benefit (₹)</Form.Label>
+                    <Form.Control type="number" name="flexible_benefit" value={formData.flexible_benefit} onChange={handleChange} /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>Professional Tax (₹)</Form.Label>
+                    <Form.Control type="number" name="professional_tax_earnings" value={formData.professional_tax_earnings} onChange={handleChange} /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>Additional Benefits (₹)</Form.Label>
+                    <Form.Control type="number" name="additional_benefits" value={formData.additional_benefits} onChange={handleChange} /></Form.Group>
+                  </Col>
+                </Row>
+              </Tab>
+              
+              <Tab eventKey="misc" title="Miscellaneous (C)">
+                <Row className="g-3">
+                  <Col md={4}>
+                    <Form.Group><Form.Label>Mobile (₹)</Form.Label>
+                    <Form.Control type="number" name="mobile" value={formData.mobile} onChange={handleChange} /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>Weekend Allowance (₹)</Form.Label>
+                    <Form.Control type="number" name="weekend_allowance" value={formData.weekend_allowance} onChange={handleChange} /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>Incentive (₹)</Form.Label>
+                    <Form.Control type="number" name="incentive" value={formData.incentive} onChange={handleChange} /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>Reimbursement (₹)</Form.Label>
+                    <Form.Control type="number" name="reimbursement" value={formData.reimbursement} onChange={handleChange} /></Form.Group>
+                  </Col>
+                </Row>
+              </Tab>
+
+              <Tab eventKey="deductions" title="Deductions (D)">
+                <Row className="g-3">
+                  <Col md={4}>
+                    <Form.Group><Form.Label>Income Tax (₹)</Form.Label>
+                    <Form.Control type="number" name="income_tax" value={formData.income_tax} onChange={handleChange} /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>LOP (₹)</Form.Label>
+                    <Form.Control type="number" name="lop_deduction" value={formData.lop_deduction} onChange={handleChange} /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>PF (₹)</Form.Label>
+                    <Form.Control type="number" name="pf_deduction" value={formData.pf_deduction} onChange={handleChange} /></Form.Group>
+                  </Col>
+                  <Col md={4}>
+                    <Form.Group><Form.Label>Professional Tax (₹)</Form.Label>
+                    <Form.Control type="number" name="professional_tax_deduction" value={formData.professional_tax_deduction} onChange={handleChange} /></Form.Group>
+                  </Col>
+                </Row>
+              </Tab>
+            </Tabs>
+
+            <hr />
+            <Row className="g-3 mt-2">
               <Col md={6}>
                 <Form.Group>
                   <Form.Label>Status</Form.Label>
@@ -266,16 +340,11 @@ const Salary = () => {
               <Col md={6}>
                 <Form.Group>
                   <Form.Label>Payment Date</Form.Label>
-                  <Form.Control 
-                    type="date" 
-                    name="payment_date" 
-                    value={formData.payment_date} 
-                    onChange={handleChange} 
-                    required
-                  />
+                  <Form.Control type="date" name="payment_date" value={formData.payment_date} onChange={handleChange} />
                 </Form.Group>
               </Col>
             </Row>
+
           </Modal.Body>
           <Modal.Footer className="border-0 pt-0">
             <Button variant="light" onClick={handleClose}>

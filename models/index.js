@@ -13,6 +13,8 @@ const Holiday = require('./Holiday');
 const Performance = require('./Performance');
 const Appraisal = require('./Appraisal');
 
+const ExitProcess = require('./ExitProcess');
+
 // Define Relationships
 
 // Role - User
@@ -55,6 +57,10 @@ Document.belongsTo(Employee, { foreignKey: 'employee_id' });
 Employee.hasMany(Performance, { foreignKey: 'employee_id', onDelete: 'CASCADE' });
 Performance.belongsTo(Employee, { foreignKey: 'employee_id' });
 
+// Employee - ExitProcess (One to One/Many)
+Employee.hasMany(ExitProcess, { foreignKey: 'employee_id', onDelete: 'CASCADE' });
+ExitProcess.belongsTo(Employee, { foreignKey: 'employee_id' });
+
 module.exports = {
   sequelize,
   Role,
@@ -69,5 +75,6 @@ module.exports = {
   Document,
   Holiday,
   Performance,
-  Appraisal
+  Appraisal,
+  ExitProcess
 };

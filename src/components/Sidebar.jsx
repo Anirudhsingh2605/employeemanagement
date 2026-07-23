@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Nav, Offcanvas } from 'react-bootstrap';
-import { FaHome, FaUsers, FaBuilding, FaCalendarCheck, FaMoneyBillWave, FaTasks, FaBullhorn, FaCalendarAlt, FaFileAlt } from 'react-icons/fa';
+import { FaHome, FaUsers, FaBuilding, FaCalendarCheck, FaMoneyBillWave, FaTasks, FaBullhorn, FaCalendarAlt, FaFileAlt, FaSearch } from 'react-icons/fa';
 
 const Sidebar = ({ isMobile, showMobile, onHideMobile }) => {
   const { user } = useSelector((state) => state.auth);
@@ -10,121 +10,100 @@ const Sidebar = ({ isMobile, showMobile, onHideMobile }) => {
   if (!user) return null;
 
   const role = user.role;
-  const basePath = role === 'HR' ? 'hr' : role === 'Employee' ? 'employee' : 'admin';
+  let basePath = 'admin';
+  if (role === 'HR Admin') basePath = 'hr-admin';
+  else if (role === 'Finance') basePath = 'finance';
+  else if (role === 'Manager') basePath = 'manager';
+  else if (role === 'Recruiter') basePath = 'recruiter';
+  else if (role === 'Auditor') basePath = 'auditor';
+  else if (role === 'Employee') basePath = 'employee';
+
+  const renderNavLinks = () => {
+    switch (role) {
+      case 'Super Admin':
+      case 'Admin':
+        return (
+          <>
+            <Nav.Item><NavLink to={`/${basePath}/employees`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaUsers className="me-2"/> Employees</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/documents`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaFileAlt className="me-2"/> Documents</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/departments`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaBuilding className="me-2"/> Departments</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/attendance`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaCalendarCheck className="me-2"/> Attendance</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/leaves`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaCalendarAlt className="me-2"/> Leave</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/salary`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaMoneyBillWave className="me-2"/> Salary</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/tasks`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaTasks className="me-2"/> Tasks</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/announcements`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaBullhorn className="me-2"/> Announcements</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/holidays`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaCalendarAlt className="me-2"/> Holidays</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/performance`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaTasks className="me-2"/> Performance</NavLink></Nav.Item>
+          </>
+        );
+      case 'HR Admin':
+        return (
+          <>
+            <Nav.Item><NavLink to={`/${basePath}/attendance`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaCalendarCheck className="me-2"/> Approve Attendance</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/leaves`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaCalendarAlt className="me-2"/> Approve Leave</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/salary`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaMoneyBillWave className="me-2"/> Generate Payroll</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/holidays`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaCalendarAlt className="me-2"/> Manage Holidays</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/employees`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaUsers className="me-2"/> Employee Onboarding</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/exit-process`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaUsers className="me-2"/> Exit Process</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/reports`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaFileAlt className="me-2"/> Reports and Analytics</NavLink></Nav.Item>
+          </>
+        );
+      case 'Finance':
+        return (
+          <>
+            <Nav.Item><NavLink to={`/${basePath}/salary`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaMoneyBillWave className="me-2"/> Salary & Payroll</NavLink></Nav.Item>
+          </>
+        );
+      case 'Manager':
+        return (
+          <>
+            <Nav.Item><NavLink to={`/${basePath}/leaves`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaCalendarAlt className="me-2"/> Leave Approvals</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/performance`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaTasks className="me-2"/> Team Performance</NavLink></Nav.Item>
+          </>
+        );
+      case 'Recruiter':
+        return (
+          <>
+            <Nav.Item><NavLink to={`/${basePath}/employees`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaUsers className="me-2"/> Employee Directory</NavLink></Nav.Item>
+          </>
+        );
+      case 'Auditor':
+        return (
+          <>
+            <Nav.Item><NavLink to={`/${basePath}/reports`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaFileAlt className="me-2"/> System Reports</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/logs`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaSearch className="me-2"/> Audit Logs</NavLink></Nav.Item>
+          </>
+        );
+      case 'Employee':
+        return (
+          <>
+            <Nav.Item><NavLink to={`/${basePath}/attendance`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaCalendarCheck className="me-2"/> Attendance</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/apply-leave`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaCalendarAlt className="me-2"/> Apply Leave</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/leave-status`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaCalendarAlt className="me-2"/> Leave Status</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/salary-slip`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaMoneyBillWave className="me-2"/> Payslips</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/form16`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaFileAlt className="me-2"/> Form 16</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/documents`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaFileAlt className="me-2"/> Documents</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/tasks`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaTasks className="me-2"/> Tasks</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/goals`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaBullhorn className="me-2"/> Goals</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/notifications`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaBullhorn className="me-2"/> Notifications</NavLink></Nav.Item>
+            <Nav.Item><NavLink to={`/${basePath}/profile`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}><FaUsers className="me-2"/> Profile</NavLink></Nav.Item>
+          </>
+        );
+      default:
+        return null;
+    }
+  };
 
   const NavItems = () => (
     <>
       <h4 className="text-center mb-4 text-primary fw-bold">EMS Portal</h4>
-      <Nav className="flex-column gap-2">
-        {/* Common Dashboard */}
+      <Nav className="flex-column gap-2" onClick={isMobile ? onHideMobile : undefined}>
         <Nav.Item>
-          <NavLink to={`/${basePath}/dashboard`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-            <FaHome className="me-2"/> Dashboard
+          <NavLink to={`/${basePath}/dashboard`} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
+            <FaHome className="me-2"/> {role === 'Employee' ? 'My Dashboard' : 'Dashboard'}
           </NavLink>
         </Nav.Item>
-
-        {role === 'Employee' ? (
-          <>
-            <Nav.Item>
-              <NavLink to={`/employee/attendance`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaCalendarCheck className="me-2"/> Attendance
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/employee/apply-leave`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaCalendarAlt className="me-2"/> Apply Leave
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/employee/leave-status`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaCalendarAlt className="me-2"/> Leave Status
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/employee/salary-slip`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaMoneyBillWave className="me-2"/> Salary Slip
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/employee/profile`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaUsers className="me-2"/> Profile
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/employee/documents`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaBuilding className="me-2"/> Documents
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/employee/tasks`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaTasks className="me-2"/> Tasks
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/employee/holidays`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaCalendarAlt className="me-2"/> Holidays
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/employee/goals`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaBullhorn className="me-2"/> My Goals
-              </NavLink>
-            </Nav.Item>
-          </>
-        ) : (
-          <>
-            <Nav.Item>
-              <NavLink to={`/${basePath}/employees`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaUsers className="me-2"/> Employees
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/${basePath}/documents`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaFileAlt className="me-2"/> Documents
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/${basePath}/departments`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaBuilding className="me-2"/> Departments
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/${basePath}/attendance`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaCalendarCheck className="me-2"/> Attendance
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/${basePath}/leaves`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaCalendarAlt className="me-2"/> Leave
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/${basePath}/salary`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaMoneyBillWave className="me-2"/> Salary
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/${basePath}/tasks`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaTasks className="me-2"/> Tasks
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/${basePath}/announcements`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaBullhorn className="me-2"/> Announcements
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/${basePath}/holidays`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaCalendarAlt className="me-2"/> Holidays
-              </NavLink>
-            </Nav.Item>
-            <Nav.Item>
-              <NavLink to={`/${basePath}/performance`} onClick={isMobile ? onHideMobile : null} className={({ isActive }) => `nav-link text-white d-flex align-items-center py-2 px-3 ${isActive ? 'bg-primary rounded' : ''}`}>
-                <FaTasks className="me-2"/> Performance
-              </NavLink>
-            </Nav.Item>
-          </>
-        )}
+        {renderNavLinks()}
       </Nav>
     </>
   );

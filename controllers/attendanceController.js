@@ -50,6 +50,12 @@ exports.getAllAttendance = async (req, res) => {
 exports.getEmployeeAttendance = async (req, res) => {
   try {
     const { id } = req.params; // Employee ID
+    
+    // Security check: Employee can only fetch their own records
+    if (req.user.role === 'Employee' && parseInt(id) !== req.user.employee_id) {
+      return res.status(403).json({ message: 'Forbidden: Cannot access other employee records.' });
+    }
+
     const attendance = await Attendance.findAll({
       where: { employee_id: id },
       order: [['date', 'DESC']]

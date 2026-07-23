@@ -94,18 +94,18 @@ const MyGoals = () => {
           </tr>
         </thead>
         <tbody>
-          {goals.map((goal) => (
-            <tr key={goal.id}>
-              <td className="fw-bold">{goal.goal}</td>
-              <td>{goal.description}</td>
+          {(goals || []).map((goal) => (
+            <tr key={goal?.id || Math.random()}>
+              <td className="fw-bold">{goal?.goal}</td>
+              <td>{goal?.description}</td>
               <td>
-                <Badge bg={getStatusBadge(goal.status)}>
-                  {goal.status}
+                <Badge bg={getStatusBadge(goal?.status)}>
+                  {goal?.status}
                 </Badge>
               </td>
-              <td>{goal.employee_rating || 'N/A'}</td>
-              <td>{goal.manager_rating || 'Pending'}</td>
-              <td>{goal.feedback || 'None'}</td>
+              <td>{goal?.employee_rating || 'N/A'}</td>
+              <td>{goal?.manager_rating || 'Pending'}</td>
+              <td>{goal?.feedback || 'None'}</td>
               <td>
                 <Button variant="warning" size="sm" onClick={() => handleShow(goal)}>
                   <FaEdit /> Update
@@ -113,7 +113,7 @@ const MyGoals = () => {
               </td>
             </tr>
           ))}
-          {goals.length === 0 && (
+          {(!goals || goals.length === 0) && (
             <tr>
               <td colSpan="7" className="text-center text-muted">No goals found.</td>
             </tr>

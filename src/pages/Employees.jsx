@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Container, Table, Button, Modal, Form, Spinner, Alert, Row, Col } from 'react-bootstrap';
 import { FaEdit, FaTrash, FaPlus, FaEye } from 'react-icons/fa';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
 const Employees = () => {
@@ -13,9 +14,12 @@ const Employees = () => {
   const [showView, setShowView] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [currentEmp, setCurrentEmp] = useState({ 
-    id: null, first_name: '', last_name: '', email: '', password: '', department_id: '', 
+    id: null, first_name: '', last_name: '', email: '', password: '', role_name: 'Employee', department_id: '', 
     dob: '', gender: 'Male', contact: '', address: '', photo: null, total_leaves: 12 
   });
+
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const fetchData = async () => {
     try {
@@ -36,11 +40,20 @@ const Employees = () => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (location.state?.action === 'create' && location.state?.role) {
+      handleShow();
+      setCurrentEmp(prev => ({ ...prev, role_name: location.state.role }));
+      // Clear the state so it doesn't trigger again on refresh
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
+
   const handleClose = () => {
     setShow(false);
     setIsEditing(false);
     setCurrentEmp({ 
-      id: null, first_name: '', last_name: '', email: '', password: '', department_id: '', 
+      id: null, first_name: '', last_name: '', email: '', password: '', role_name: 'Employee', department_id: '', 
       dob: '', gender: 'Male', contact: '', address: '', photo: null, total_leaves: 12 
     });
   };
@@ -52,8 +65,14 @@ const Employees = () => {
         ...emp,
         email: emp.User?.email || '',
         password: '',
+        role_name: emp.User?.Role?.name || 'Employee',
         department_id: emp.department_id || '',
         total_leaves: emp.total_leaves || 12
+      });
+    } else {
+      setCurrentEmp({ 
+        id: null, first_name: '', last_name: '', email: '', password: '', role_name: 'Employee', department_id: '', 
+        dob: '', gender: 'Male', contact: '', address: '', photo: null, total_leaves: 12 
       });
     }
     setShow(true);
@@ -124,7 +143,7 @@ const Employees = () => {
             <th>Name</th>
             <th>Email</th>
             <th>Department</th>
-            <th>Password</th>
+            <th>Role</th>
             <th>Contact</th>
             <th>Actions</th>
           </tr>
@@ -136,7 +155,7 @@ const Employees = () => {
               <td>{emp.first_name} {emp.last_name}</td>
               <td>{emp.User?.email}</td>
               <td>{emp.Department?.name || 'N/A'}</td>
-              <td><span className="text-muted fst-italic">Hidden (Set)</span></td>
+              <td>{emp.User?.Role?.name || 'Employee'}</td>
               <td>{emp.contact}</td>
               <td>
                 <div className="d-flex gap-2">
@@ -220,13 +239,25 @@ const Employees = () => {
               </Col>
               <Col md={6}>
                 <Form.Group className="mb-3">
-                  <Form.Label>Contact</Form.Label>
-                  <Form.Control type="text" required value={currentEmp.contact} onChange={(e) => setCurrentEmp({...currentEmp, contact: e.target.value})} />
+                  <Form.Label>Role</Form.Label>
+                  <Form.Select required value={currentEmp.role_name} onChange={(e) => setCurrentEmp({...currentEmp, role_name: e.target.value})}>
+                    <option value="Employee">Employee</option>
+                    <option value="HR Admin">HR Admin</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Recruiter">Recruiter</option>
+                    <option value="Manager">Manager</option>
+                  </Form.Select>
                 </Form.Group>
               </Col>
             </Row>
 
             <Row>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Contact</Form.Label>
+                  <Form.Control type="text" required value={currentEmp.contact} onChange={(e) => setCurrentEmp({...currentEmp, contact: e.target.value})} />
+                </Form.Group>
+              </Col>
               <Col md={6}>
                 <Form.Group className="mb-3">
                   <Form.Label>Gender</Form.Label>
@@ -237,6 +268,9 @@ const Employees = () => {
                   </Form.Select>
                 </Form.Group>
               </Col>
+            </Row>
+
+            <Row>
               <Col md={6}>
                 <Form.Group className="mb-3">
                   <Form.Label>Date of Birth</Form.Label>
@@ -250,6 +284,34 @@ const Employees = () => {
                 <Form.Group className="mb-3">
                   <Form.Label>Total Annual Leaves</Form.Label>
                   <Form.Control type="number" min="0" required value={currentEmp.total_leaves} onChange={(e) => setCurrentEmp({...currentEmp, total_leaves: e.target.value})} />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>PAN Number</Form.Label>
+                  <Form.Control type="text" value={currentEmp.pan_number || ''} onChange={(e) => setCurrentEmp({...currentEmp, pan_number: e.target.value})} />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Bank Name</Form.Label>
+                  <Form.Control type="text" value={currentEmp.bank_name || ''} onChange={(e) => setCurrentEmp({...currentEmp, bank_name: e.target.value})} />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Bank Account No.</Form.Label>
+                  <Form.Control type="text" value={currentEmp.bank_account || ''} onChange={(e) => setCurrentEmp({...currentEmp, bank_account: e.target.value})} />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>UAN No.</Form.Label>
+                  <Form.Control type="text" value={currentEmp.uan_no || ''} onChange={(e) => setCurrentEmp({...currentEmp, uan_no: e.target.value})} />
                 </Form.Group>
               </Col>
             </Row>

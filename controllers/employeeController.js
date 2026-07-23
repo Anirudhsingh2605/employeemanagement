@@ -5,7 +5,11 @@ exports.getAllEmployees = async (req, res) => {
   try {
     const employees = await Employee.findAll({
       include: [
-        { model: User, attributes: ['email'] },
+        { 
+          model: User, 
+          attributes: ['email'],
+          include: [{ model: Role, attributes: ['name'] }]
+        },
         { model: Department, attributes: ['name'] }
       ]
     });
@@ -19,7 +23,11 @@ exports.getEmployeeById = async (req, res) => {
   try {
     const employee = await Employee.findByPk(req.params.id, {
       include: [
-        { model: User, attributes: ['email'] },
+        { 
+          model: User, 
+          attributes: ['email'],
+          include: [{ model: Role, attributes: ['name'] }]
+        },
         { model: Department, attributes: ['name'] }
       ]
     });
@@ -39,10 +47,29 @@ exports.createEmployee = async (req, res) => {
       photo_url = req.file.path;
     }
 
-    // Find Employee Role
-    const employeeRole = await Role.findOne({ where: { name: 'Employee' } });
+    // Check if email already exists
+    if (email) {
+      const existingUser = await User.findOne({ where: { email } });
+      if (existingUser) {
+        await transaction.rollback();
+        return res.status(400).json({ message: 'Employee already exists with this email id' });
+      }
+    }
+
+    // Check if contact already exists
+    if (contact) {
+      const existingContact = await Employee.findOne({ where: { contact } });
+      if (existingContact) {
+        await transaction.rollback();
+        return res.status(400).json({ message: 'Employee already exists with this contact number' });
+      }
+    }
+
+    // Find Role
+    const roleName = req.body.role_name || 'Employee';
+    const employeeRole = await Role.findOne({ where: { name: roleName } });
     if (!employeeRole) {
-      throw new Error('Employee role not found in DB');
+      throw new Error(`Role ${roleName} not found in DB`);
     }
 
     // Create User account with provided password (or default if missing)
@@ -64,22 +91,38 @@ exports.createEmployee = async (req, res) => {
       contact,
       address,
       photo_url,
-      total_leaves: req.body.total_leaves || 12
+      total_leaves: req.body.total_leaves || 12,
+      bank_name: req.body.bank_name || null,
+      bank_account: req.body.bank_account || null,
+      pan_number: req.body.pan_number || null,
+      uan_no: req.body.uan_no || null
     }, { transaction });
 
     await transaction.commit();
     res.status(201).json({ message: 'Employee created successfully', employee });
   } catch (error) {
     await transaction.rollback();
-    res.status(500).json({ message: 'Error creating employee', error: error.message });
+    console.error('Error in createEmployee:', error);
+    res.status(500).json({ message: 'Error creating employee', error: error.message || error });
   }
 };
 
 exports.updateEmployee = async (req, res) => {
   try {
-    const { first_name, last_name, department_id, dob, gender, contact, address, password } = req.body;
+    const { first_name, last_name, department_id, dob, gender, contact, address, password, bank_name, bank_account, pan_number, uan_no } = req.body;
     const employee = await Employee.findByPk(req.params.id);
     if (!employee) return res.status(404).json({ message: 'Employee not found' });
+
+    // Check if contact already exists for another employee
+    if (contact && contact !== employee.contact) {
+      const { Op } = require('sequelize');
+      const existingContact = await Employee.findOne({ 
+        where: { contact, id: { [Op.ne]: employee.id } } 
+      });
+      if (existingContact) {
+        return res.status(400).json({ message: 'Employee already exists with this contact number' });
+      }
+    }
 
     if (req.file) {
       employee.photo_url = req.file.path;
@@ -92,6 +135,12 @@ exports.updateEmployee = async (req, res) => {
     employee.gender = gender || employee.gender;
     employee.contact = contact || employee.contact;
     employee.address = address || employee.address;
+    
+    if (bank_name !== undefined) employee.bank_name = bank_name;
+    if (bank_account !== undefined) employee.bank_account = bank_account;
+    if (pan_number !== undefined) employee.pan_number = pan_number;
+    if (uan_no !== undefined) employee.uan_no = uan_no;
+
     if (req.body.total_leaves !== undefined) {
       employee.total_leaves = req.body.total_leaves;
     }
@@ -103,6 +152,17 @@ exports.updateEmployee = async (req, res) => {
       if (user) {
         user.password_hash = await bcrypt.hash(password, 10);
         await user.save();
+      }
+    }
+
+    if (req.body.role_name) {
+      const user = await User.findByPk(employee.user_id);
+      if (user) {
+        const newRole = await Role.findOne({ where: { name: req.body.role_name } });
+        if (newRole) {
+          user.role_id = newRole.id;
+          await user.save();
+        }
       }
     }
     res.status(200).json(employee);

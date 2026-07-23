@@ -3,11 +3,13 @@ import { Container, Row, Col, Card, Button, Spinner, Alert, Table, Modal } from 
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchEmployeeSalaries } from '../redux/slices/salarySlice';
 import { FaFileInvoiceDollar, FaPrint, FaDownload } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
 const SalarySlip = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
   const { salaries, loading, error } = useSelector((state) => state.salary);
   
@@ -67,7 +69,7 @@ const SalarySlip = () => {
       <Card className="shadow-sm border-0 rounded-3">
         <Card.Body className="p-0">
           <div className="table-responsive">
-            <Table hover className="mb-0 align-middle">
+            <Table responsive hover className="mb-0 align-middle">
               <thead className="bg-light">
                 <tr>
                   <th className="px-4 py-3">Month</th>
@@ -98,7 +100,7 @@ const SalarySlip = () => {
                       </td>
                       <td>{salary.payment_date || 'N/A'}</td>
                       <td className="text-end px-4">
-                        <Button variant="outline-primary" size="sm" onClick={() => handleViewSlip(salary)}>
+                        <Button variant="outline-primary" size="sm" onClick={() => navigate(`/employee/payslip/${salary.id}`)}>
                           View Slip
                         </Button>
                       </td>

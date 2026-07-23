@@ -5,10 +5,10 @@ const { verifyToken, verifyRole } = require('../middlewares/authMiddleware');
 
 // Employee routes
 router.get('/my', verifyToken, verifyRole(['Employee', 'Manager']), performanceController.getMyPerformance);
-router.post('/', verifyToken, performanceController.createPerformance);
-router.put('/:id', verifyToken, performanceController.updatePerformance);
+router.post('/', verifyToken, verifyRole(['Employee', 'Manager']), performanceController.createPerformance);
+router.put('/:id', verifyToken, verifyRole(['Employee', 'Manager']), performanceController.updatePerformance);
 
-// Admin/HR/Manager routes
-router.get('/all', verifyToken, verifyRole(['Super Admin', 'Admin', 'HR', 'Manager']), performanceController.getAllPerformance);
+// Admin/Manager routes
+router.get('/all', verifyToken, verifyRole(['Super Admin', 'Admin', 'Manager', 'HR Admin', 'Auditor']), performanceController.getAllPerformance);
 
 module.exports = router;

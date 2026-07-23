@@ -25,7 +25,7 @@ exports.getAllPerformance = async (req, res) => {
 exports.createPerformance = async (req, res) => {
   try {
     const { goal, description, status, employee_id } = req.body;
-    const targetEmployeeId = employee_id || req.user.employee_id;
+    const targetEmployeeId = (req.user.role === 'Employee') ? req.user.employee_id : (employee_id || req.user.employee_id);
     
     if (!targetEmployeeId) {
       return res.status(400).json({ success: false, message: 'Employee ID is required' });

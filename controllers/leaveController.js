@@ -43,6 +43,12 @@ exports.getAllLeaves = async (req, res) => {
 exports.getEmployeeLeaves = async (req, res) => {
   try {
     const { id } = req.params; // Employee ID
+
+    // Security check: Employee can only fetch their own records
+    if (req.user.role === 'Employee' && parseInt(id) !== req.user.employee_id) {
+      return res.status(403).json({ message: 'Forbidden: Cannot access other employee records.' });
+    }
+
     const leaves = await Leave.findAll({
       where: { employee_id: id },
       order: [['createdAt', 'DESC']]

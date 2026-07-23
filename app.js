@@ -32,6 +32,8 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const documentRoutes = require('./routes/documentRoutes');
 const holidayRoutes = require('./routes/holidayRoutes');
 const performanceRoutes = require('./routes/performanceRoutes');
+const exitRoutes = require('./routes/exitRoutes');
+const reportRoutes = require('./routes/reportRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/departments', departmentRoutes);
@@ -45,6 +47,8 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/holidays', holidayRoutes);
 app.use('/api/performance', performanceRoutes);
+app.use('/api/exit-process', exitRoutes);
+app.use('/api/reports', reportRoutes);
 
 // Basic Route
 app.get('/api/health', (req, res) => {
@@ -68,7 +72,7 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     // Sync database (in production, use migrations)
-    await sequelize.sync({ alter: false });
+    await sequelize.sync();
     console.log('Database synced');
 
     // Auto-seed default roles and admin to handle Render ephemeral disk wipes
@@ -78,7 +82,7 @@ const startServer = async () => {
     // Seed roles if they don't exist
     const rolesCount = await Role.count();
     if (rolesCount === 0) {
-      const roles = ['Super Admin', 'Admin', 'HR', 'Manager', 'Employee', 'Finance', 'Auditor'];
+      const roles = ['Super Admin', 'Admin', 'HR', 'HR Admin', 'Manager', 'Employee', 'Finance', 'Auditor', 'Recruiter'];
       for (const roleName of roles) {
         await Role.create({ name: roleName });
       }

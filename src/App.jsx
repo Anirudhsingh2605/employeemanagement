@@ -12,6 +12,10 @@ import Employees from './pages/Employees';
 import EmployeeDashboard from './pages/EmployeeDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import HRDashboard from './pages/HRDashboard';
+import FinanceDashboard from './pages/FinanceDashboard';
+import ManagerDashboard from './pages/ManagerDashboard';
+import RecruiterDashboard from './pages/RecruiterDashboard';
+import AuditorDashboard from './pages/AuditorDashboard';
 import Holidays from './pages/Holidays';
 import MyGoals from './pages/MyGoals';
 import PerformanceAdmin from './pages/PerformanceAdmin';
@@ -26,11 +30,12 @@ import Announcements from './pages/Announcements';
 import Notifications from './pages/Notifications';
 import Documents from './pages/Documents';
 import AdminDocuments from './pages/AdminDocuments';
-
 import EmployeeProfile from './pages/EmployeeProfile';
+import Form16 from './pages/Form16';
+import ExitProcess from './pages/ExitProcess';
+import ReportsAndAnalytics from './pages/ReportsAndAnalytics';
 
-// Placeholder components for Phase 3
-const Placeholder = ({ title }) => <div><h3 className="mb-4 text-primary fw-bold">{title}</h3><p>This page is currently under construction.</p></div>;
+import Payslip from './pages/Payslip';
 
 const App = () => {
   const { isAuthenticated, user } = useSelector((state) => state.auth);
@@ -44,25 +49,39 @@ const App = () => {
     return children;
   };
 
+  const getDefaultRoute = () => {
+    if (!user) return '/login';
+    switch (user.role) {
+      case 'Super Admin':
+      case 'Admin': return '/admin/dashboard';
+      case 'HR Admin': return '/hr-admin/dashboard';
+      case 'Finance': return '/finance/dashboard';
+      case 'Manager': return '/manager/dashboard';
+      case 'Recruiter': return '/recruiter/dashboard';
+      case 'Auditor': return '/auditor/dashboard';
+      case 'Employee': return '/employee/dashboard';
+      default: return '/login';
+    }
+  };
+
   return (
     <Routes>
-      <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" />} />
-      <Route path="/admin-login" element={!isAuthenticated ? <AdminLogin /> : <Navigate to={user?.role === 'HR' ? '/hr/dashboard' : user?.role === 'Employee' ? '/employee/dashboard' : '/admin/dashboard'} />} />
+      <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to={getDefaultRoute()} />} />
+      <Route path="/admin-login" element={!isAuthenticated ? <AdminLogin /> : <Navigate to={getDefaultRoute()} />} />
       <Route path="/register" element={!isAuthenticated ? <Register /> : <Navigate to="/" />} />
       <Route path="/forgot-password" element={!isAuthenticated ? <ForgotPassword /> : <Navigate to="/" />} />
-      
-      {/* Protected Routes */}
-      <Route 
-        path="/admin/*" 
-        element={
+
+      {/* Super Admin & Admin */}
+      <Route path="/admin/*" element={
           <ProtectedRoute allowedRoles={['Super Admin', 'Admin']}>
             <Routes>
-              <Route path="dashboard" element={<AdminDashboard />} />
+              <Route path="dashboard" element={<MainLayout><AdminDashboard /></MainLayout>} />
               <Route path="departments" element={<MainLayout><Departments /></MainLayout>} />
               <Route path="employees" element={<MainLayout><Employees /></MainLayout>} />
               <Route path="attendance" element={<MainLayout><Attendance /></MainLayout>} />
               <Route path="leaves" element={<MainLayout><LeaveStatus /></MainLayout>} />
               <Route path="salary" element={<MainLayout><Salary /></MainLayout>} />
+              <Route path="payslip/:id" element={<MainLayout><Payslip /></MainLayout>} />
               <Route path="tasks" element={<MainLayout><Tasks /></MainLayout>} />
               <Route path="announcements" element={<MainLayout><Announcements /></MainLayout>} />
               <Route path="documents" element={<MainLayout><AdminDocuments /></MainLayout>} />
@@ -73,30 +92,71 @@ const App = () => {
         } 
       />
       
-      <Route 
-        path="/hr/*" 
-        element={
-          <ProtectedRoute allowedRoles={['HR', 'Super Admin']}>
+      {/* HR Admin */}
+      <Route path="/hr-admin/*" element={
+          <ProtectedRoute allowedRoles={['HR Admin', 'Super Admin']}>
             <Routes>
               <Route path="dashboard" element={<MainLayout><HRDashboard /></MainLayout>} />
-              <Route path="departments" element={<MainLayout><Departments /></MainLayout>} />
               <Route path="employees" element={<MainLayout><Employees /></MainLayout>} />
               <Route path="attendance" element={<MainLayout><Attendance /></MainLayout>} />
               <Route path="leaves" element={<MainLayout><LeaveStatus /></MainLayout>} />
               <Route path="salary" element={<MainLayout><Salary /></MainLayout>} />
-              <Route path="tasks" element={<MainLayout><Tasks /></MainLayout>} />
-              <Route path="announcements" element={<MainLayout><Announcements /></MainLayout>} />
-              <Route path="documents" element={<MainLayout><AdminDocuments /></MainLayout>} />
+              <Route path="payslip/:id" element={<MainLayout><Payslip /></MainLayout>} />
               <Route path="holidays" element={<MainLayout><Holidays /></MainLayout>} />
+              <Route path="exit-process" element={<MainLayout><ExitProcess /></MainLayout>} />
+              <Route path="reports" element={<MainLayout><ReportsAndAnalytics /></MainLayout>} />
+            </Routes>
+          </ProtectedRoute>
+        } 
+      />
+
+      {/* Finance */}
+      <Route path="/finance/*" element={
+          <ProtectedRoute allowedRoles={['Finance', 'Super Admin']}>
+            <Routes>
+              <Route path="dashboard" element={<MainLayout><FinanceDashboard /></MainLayout>} />
+              <Route path="salary" element={<MainLayout><Salary /></MainLayout>} />
+              <Route path="payslip/:id" element={<MainLayout><Payslip /></MainLayout>} />
+            </Routes>
+          </ProtectedRoute>
+        } 
+      />
+
+      {/* Manager */}
+      <Route path="/manager/*" element={
+          <ProtectedRoute allowedRoles={['Manager', 'Super Admin']}>
+            <Routes>
+              <Route path="dashboard" element={<MainLayout><ManagerDashboard /></MainLayout>} />
               <Route path="performance" element={<MainLayout><PerformanceAdmin /></MainLayout>} />
+              <Route path="leaves" element={<MainLayout><LeaveStatus /></MainLayout>} />
+            </Routes>
+          </ProtectedRoute>
+        } 
+      />
+
+      {/* Recruiter */}
+      <Route path="/recruiter/*" element={
+          <ProtectedRoute allowedRoles={['Recruiter', 'Super Admin']}>
+            <Routes>
+              <Route path="dashboard" element={<MainLayout><RecruiterDashboard /></MainLayout>} />
+              <Route path="employees" element={<MainLayout><Employees /></MainLayout>} />
+            </Routes>
+          </ProtectedRoute>
+        } 
+      />
+
+      {/* Auditor */}
+      <Route path="/auditor/*" element={
+          <ProtectedRoute allowedRoles={['Auditor', 'Super Admin']}>
+            <Routes>
+              <Route path="dashboard" element={<MainLayout><AuditorDashboard /></MainLayout>} />
             </Routes>
           </ProtectedRoute>
         } 
       />
       
-      <Route 
-        path="/employee/*" 
-        element={
+      {/* Employee */}
+      <Route path="/employee/*" element={
           <ProtectedRoute allowedRoles={['Employee']}>
             <Routes>
               <Route path="dashboard" element={<MainLayout><EmployeeDashboard /></MainLayout>} />
@@ -104,6 +164,8 @@ const App = () => {
               <Route path="apply-leave" element={<MainLayout><ApplyLeave /></MainLayout>} />
               <Route path="leave-status" element={<MainLayout><LeaveStatus /></MainLayout>} />
               <Route path="salary-slip" element={<MainLayout><SalarySlip /></MainLayout>} />
+              <Route path="payslip/:id" element={<MainLayout><Payslip /></MainLayout>} />
+              <Route path="form16" element={<MainLayout><Form16 /></MainLayout>} />
               <Route path="profile" element={<MainLayout><EmployeeProfile /></MainLayout>} />
               <Route path="documents" element={<MainLayout><Documents /></MainLayout>} />
               <Route path="tasks" element={<MainLayout><Tasks /></MainLayout>} />
@@ -117,14 +179,7 @@ const App = () => {
       />
 
       {/* Default Redirect */}
-      <Route 
-        path="/" 
-        element={
-          isAuthenticated 
-            ? <Navigate to={user?.role === 'HR' ? '/hr/dashboard' : user?.role === 'Employee' ? '/employee/dashboard' : '/admin/dashboard'} />
-            : <Navigate to="/login" />
-        } 
-      />
+      <Route path="/" element={isAuthenticated ? <Navigate to={getDefaultRoute()} /> : <Navigate to="/login" />} />
     </Routes>
   );
 };

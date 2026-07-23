@@ -52,6 +52,22 @@ const Employee = sequelize.define('Employee', {
     type: DataTypes.INTEGER,
     allowNull: false,
     defaultValue: 12,
+  },
+  bank_name: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  bank_account: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  pan_number: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  uan_no: {
+    type: DataTypes.STRING,
+    allowNull: true,
   }
 }, {
   timestamps: true,
